@@ -1,4 +1,5 @@
 """Educational steady-state hydraulic power calculations (SI internally)."""
+import argparse
 import math
 
 
@@ -31,3 +32,22 @@ def shaft_input_kw(fluid_power_kw: float, efficiency: float) -> float:
     if not math.isfinite(result):
         raise ValueError("result exceeds finite numeric range")
     return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pressure_bar", type=float)
+    parser.add_argument("flow_l_min", type=float)
+    parser.add_argument("--efficiency", type=float, default=1.0)
+    args = parser.parse_args()
+    try:
+        power = hydraulic_power_kw(args.pressure_bar, args.flow_l_min)
+        shaft = shaft_input_kw(power, args.efficiency)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(f"Ideal fluid power: {power:.6g} kW")
+    print(f"Estimated shaft input: {shaft:.6g} kW")
+
+
+if __name__ == "__main__":
+    main()
