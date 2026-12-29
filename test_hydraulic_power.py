@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from hydraulic_power import hydraulic_power_kw, hydraulic_power_w
+from hydraulic_power import hydraulic_power_kw, hydraulic_power_w, shaft_input_kw
 
 
 class HydraulicPowerTests(unittest.TestCase):
@@ -29,3 +29,12 @@ class HydraulicPowerTests(unittest.TestCase):
     def test_overflow(self):
         with self.assertRaises(ValueError):
             hydraulic_power_w(1e308, 1e308)
+
+    def test_efficiency(self):
+        self.assertAlmostEqual(shaft_input_kw(1, 0.8), 1.25)
+        self.assertEqual(shaft_input_kw(1, 1), 1)
+
+    def test_efficiency_invalid(self):
+        for value in (0, -1, 1.1, math.inf, math.nan):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                shaft_input_kw(1, value)

@@ -21,3 +21,13 @@ def hydraulic_power_kw(pressure_bar: float, flow_l_min: float) -> float:
     pressure = _nonnegative(pressure_bar, "pressure") * 100_000
     flow = _nonnegative(flow_l_min, "flow") / 60_000
     return hydraulic_power_w(pressure, flow) / 1_000
+
+
+def shaft_input_kw(fluid_power_kw: float, efficiency: float) -> float:
+    """Estimate required shaft input using an assumed pump efficiency."""
+    if not math.isfinite(efficiency) or not 0 < efficiency <= 1:
+        raise ValueError("efficiency must be greater than 0 and at most 1")
+    result = _nonnegative(fluid_power_kw, "fluid power") / efficiency
+    if not math.isfinite(result):
+        raise ValueError("result exceeds finite numeric range")
+    return result

@@ -9,6 +9,8 @@ P = Δp × Q. Use pascals and cubic metres per second for watts; 1 bar = 100,000
 
 `hydraulic_power_kw(10, 60)` returns 1 kW.
 
+For an illustrative pump with assumed overall efficiency η, shaft input is fluid power divided by η. `shaft_input_kw(1, 0.8)` returns 1.25 kW.
+
 Run tests: `python -m unittest -v`.
 
 Uses positive pressure drop and flow magnitudes, not transient simulation, pump selection, operating limits or a safety assessment. Examples are synthetic and educational. AI-assisted implementation.
