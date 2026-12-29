@@ -19,3 +19,13 @@ python -m unittest -v
 Expected output: ideal fluid power 1 kW, estimated shaft input 1.25 kW.
 
 Uses positive pressure drop and flow magnitudes, not transient simulation, pump selection, operating limits or a safety assessment. Examples are synthetic and educational. AI-assisted implementation.
+
+## Circular pipe flow
+
+Compute mean velocity (Q/A), Reynolds number (ρvD/μ), and approximate flow regime. Inputs use m³/s, metres, kg/m³ and Pa·s.
+
+```sh
+python pipe_flow.py 0.001 0.05 1000 0.001
+```
+
+Expected: 0.509296 m/s and Reynolds number about 25,465 (turbulent). The 2,300 and 4,000 regime boundaries are approximate for fully developed circular pipe flow; no pressure-loss or pipe-design calculation is implied.
