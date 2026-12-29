@@ -1,0 +1,31 @@
+import math
+import unittest
+
+from hydraulic_power import hydraulic_power_kw, hydraulic_power_w
+
+
+class HydraulicPowerTests(unittest.TestCase):
+    def test_example(self):
+        self.assertAlmostEqual(hydraulic_power_kw(10, 60), 1)
+
+    def test_si_equivalence(self):
+        self.assertAlmostEqual(hydraulic_power_kw(25, 48), hydraulic_power_w(2.5e6, 0.0008) / 1000)
+
+    def test_zero(self):
+        self.assertEqual(hydraulic_power_kw(0, 60), 0)
+        self.assertEqual(hydraulic_power_kw(10, 0), 0)
+
+    def test_scaling(self):
+        self.assertAlmostEqual(hydraulic_power_kw(20, 120), 4 * hydraulic_power_kw(10, 60))
+
+    def test_invalid_inputs(self):
+        for value in (-1, math.inf, -math.inf, math.nan):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    hydraulic_power_kw(value, 60)
+                with self.assertRaises(ValueError):
+                    hydraulic_power_kw(10, value)
+
+    def test_overflow(self):
+        with self.assertRaises(ValueError):
+            hydraulic_power_w(1e308, 1e308)

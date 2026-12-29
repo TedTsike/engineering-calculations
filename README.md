@@ -1,1 +1,14 @@
-# engineering-calculations
+# Engineering Calculations
+
+Small, dependency-free Python examples for learning engineering calculations.
+
+## Hydraulic power
+
+For steady flow, ideal fluid power is pressure difference multiplied by volumetric flow:
+P = Δp × Q. Use pascals and cubic metres per second for watts; 1 bar = 100,000 Pa and 1 L/min = 1/60,000 m³/s. Thus power in kW is bar × L/min ÷ 600.
+
+`hydraulic_power_kw(10, 60)` returns 1 kW.
+
+Run tests: `python -m unittest -v`.
+
+Uses positive pressure drop and flow magnitudes, not transient simulation, pump selection, operating limits or a safety assessment. Examples are synthetic and educational. AI-assisted implementation.
