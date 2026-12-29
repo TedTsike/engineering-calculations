@@ -39,3 +39,13 @@ python sensible_heat.py 10 4180 20 --duration-s 836
 ```
 
 Expected: 836,000 J (about 0.23222 kWh) and 1,000 W average heat rate. Assumes constant specific heat, no phase change or heat loss; this is not an electrical heater sizing tool.
+
+## Hydrostatic buoyancy
+
+Use Archimedes' principle, F = ρgV, for a known displaced fluid volume in m³, density in kg/m³ and standard gravity. Optionally subtract the object's weight.
+
+```sh
+python buoyancy.py 1000 0.1 --object-mass-kg 100
+```
+
+Expected: 100 kg displaced fluid, 980.665 N buoyancy and zero net vertical force. Assumes static fluid and known displacement; does not predict floating equilibrium, vessel stability, safe loading or seaworthiness.
