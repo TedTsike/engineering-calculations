@@ -29,3 +29,13 @@ python pipe_flow.py 0.001 0.05 1000 0.001
 ```
 
 Expected: 0.509296 m/s and Reynolds number about 25,465 (turbulent). The 2,300 and 4,000 regime boundaries are approximate for fully developed circular pipe flow; no pressure-loss or pipe-design calculation is implied.
+
+## Sensible heat
+
+Calculate Q = m cₚ ΔT with mass in kg, specific heat in J/(kg·K), and temperature change in K (or a difference in °C). The sign distinguishes heating from cooling.
+
+```sh
+python sensible_heat.py 10 4180 20 --duration-s 836
+```
+
+Expected: 836,000 J (about 0.23222 kWh) and 1,000 W average heat rate. Assumes constant specific heat, no phase change or heat loss; this is not an electrical heater sizing tool.
