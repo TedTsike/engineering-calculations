@@ -79,3 +79,13 @@ python wall_conduction.py 0.1 2 0.5 20
 ```
 
 Expected: 0.1 K/W and 200 W toward the second surface. Assumes constant conductivity, fixed face temperatures, no edge effects, radiation or convection. Not a building energy certification or thermal safety assessment.
+
+## Rotational shaft power
+
+For constant torque τ in N·m and rotational speed N in rpm, angular speed ω = 2πN/60 in rad/s and mechanical power P = τω. Signs indicate the selected torque and rotation directions.
+
+```sh
+python shaft_power.py 10 600
+```
+
+Expected: 62.8319 rad/s and approximately 628.319 W. Does not model losses, acceleration, shaft strength, fatigue or equipment selection.
