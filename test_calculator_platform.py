@@ -27,6 +27,29 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(len(find_calculators(category="Thermal engineering")), 3)
         self.assertFalse(find_calculators("not-a-real-calculator"))
 
+    def test_search_vocabulary_and_ranking(self):
+        for query, expected in {
+            "torque": "shaft-power", "  rEyNoLdS  ": "pipe-flow", "pump": "hydraulic-power",
+            "heat": "sensible-heat", "stress": "axial-deformation", "wall heat": "wall-conduction",
+            "Re": "pipe-flow", "pipe-flo": "pipe-flow", "m3/s": "pipe-flow",
+            "gas law": "ideal-gas", "Archimedes": "buoyancy", "rotat pow": "shaft-power",
+        }.items():
+            with self.subTest(query=query):
+                self.assertEqual(find_calculators(query)[0].slug, expected)
+        self.assertEqual([c.slug for c in find_calculators("heat")],
+                         ["sensible-heat", "wall-conduction"])
+
+    def test_disciplines_and_search_intersect(self):
+        self.assertEqual(len(find_calculators("power", "Fluid mechanics")), 1)
+        self.assertFalse(find_calculators("torque", "Fluid mechanics"))
+        self.assertFalse(find_calculators("pipe torque"))
+        self.assertFalse(find_calculators("buckling"))  # excluded by the model
+        self.assertFalse(find_calculators("???"))
+        self.assertEqual(len(find_calculators("  ")), len(CATALOG))
+        for c in CATALOG:
+            self.assertTrue(c.topic and c.aliases)
+            self.assertEqual(find_calculators(c.title, c.category)[0], c)
+
     def test_bad_inputs(self):
         c = BY_SLUG["hydraulic-power"]
         for value in ("nan", "inf", "", "-1", "not a number"):

@@ -3,7 +3,10 @@
 Each calculator declares fields, a sample, formula, assumptions and a callable.
 Numerical work stays in the original pure Python modules.
 """
+import re
+import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Callable, Mapping
 from math import isfinite
 
@@ -42,6 +45,8 @@ class Calculator:
     assumptions: str
     fields: tuple[Field, ...]
     evaluate: Callable[..., list[Result]]
+    topic: str = ""
+    aliases: tuple[str, ...] = ()
 
     def example(self) -> dict[str, str]:
         return {field.key: str(field.example) for field in self.fields}
@@ -118,7 +123,9 @@ CATALOG = (
                "Steady flow and assumed overall efficiency. Not pump selection or operating-limit analysis.",
                (Field("pressure", "Pressure difference", "bar", 10),
                 Field("flow", "Volumetric flow rate", "L/min", 60),
-                Field("efficiency", "Overall efficiency (0 < η ≤ 1)", "fraction", 0.8)), hydraulic),
+                Field("efficiency", "Overall efficiency (0 < η ≤ 1)", "fraction", 0.8)), hydraulic,
+               topic="Pumps",
+               aliases=("pump", "hydraulics", "pumping", "pressure drop")),
     Calculator("pipe-flow", "Circular pipe flow", "Fluid mechanics",
                "Find average velocity, Reynolds number and flow regime.",
                "v = Q / A; Re = ρvD / μ",
@@ -126,7 +133,9 @@ CATALOG = (
                (Field("flow", "Volumetric flow rate", "m³/s", 0.001),
                 Field("diameter", "Inner diameter", "m", 0.05),
                 Field("density", "Fluid density", "kg/m³", 1000),
-                Field("viscosity", "Dynamic viscosity", "Pa·s", 0.001)), pipe),
+                Field("viscosity", "Dynamic viscosity", "Pa·s", 0.001)), pipe,
+               topic="Internal flow",
+               aliases=("Reynolds number", "Re", "laminar", "turbulent", "transitional", "pipe velocity")),
     Calculator("sensible-heat", "Sensible heat", "Thermal engineering",
                "Estimate heating or cooling energy and average heat rate.",
                "Q = mcₚΔT; heat rate = Q / t",
@@ -134,14 +143,18 @@ CATALOG = (
                (Field("mass", "Mass", "kg", 10),
                 Field("cp", "Specific heat", "J/(kg·K)", 4180),
                 Field("delta_t", "Signed temperature change", "K", 20),
-                Field("duration", "Duration", "s", 836)), heat),
+                Field("duration", "Duration", "s", 836)), heat,
+               topic="Heat transfer",
+               aliases=("heating", "cooling", "heat capacity", "thermal energy")),
     Calculator("buoyancy", "Hydrostatic buoyancy", "Marine engineering",
                "Calculate displaced mass, buoyant force and net vertical force.",
                "F = ρgV; Fnet = F − mg",
                "Static fluid and known displacement; standard gravity. Not vessel stability, safe loading or seaworthiness.",
                (Field("density", "Fluid density", "kg/m³", 1000),
                 Field("volume", "Displaced volume", "m³", 0.1),
-                Field("mass", "Object mass (0 for buoyancy alone)", "kg", 100)), buoyancy),
+                Field("mass", "Object mass (0 for buoyancy alone)", "kg", 100)), buoyancy,
+               topic="Hydrostatics",
+               aliases=("archimedes", "upthrust", "flotation", "displacement", "buoyant force")),
     Calculator("axial-deformation", "Elastic axial deformation", "Mechanics of materials",
                "Evaluate nominal stress, strain and elongation of an ideal bar.",
                "σ = F / A; ε = σ / E; ΔL = εL",
@@ -149,7 +162,9 @@ CATALOG = (
                (Field("force", "Signed axial force", "N", 1000),
                 Field("area", "Cross-sectional area", "m²", 0.0001),
                 Field("modulus", "Elastic modulus", "Pa", 200000000000),
-                Field("length", "Original length", "m", 1)), axial),
+                Field("length", "Original length", "m", 1)), axial,
+               topic="Axial loading",
+               aliases=("stress", "strain", "tension", "compression", "extension", "young's modulus", "hooke")),
     Calculator("ideal-gas", "Ideal gas state", "Thermal engineering",
                "Estimate gas volume and density.",
                "V = nRT / p; ρ = pM / (RT)",
@@ -157,7 +172,9 @@ CATALOG = (
                (Field("amount", "Amount of substance", "mol", 1),
                 Field("temperature", "Absolute temperature", "K", 300),
                 Field("pressure", "Absolute pressure", "Pa", 100000),
-                Field("molar_mass", "Molar mass", "kg/mol", 0.02897)), gas),
+                Field("molar_mass", "Molar mass", "kg/mol", 0.02897)), gas,
+               topic="Thermodynamics",
+               aliases=("ideal gas law", "gas density", "PV=nRT")),
     Calculator("wall-conduction", "Plane-wall conduction", "Thermal engineering",
                "Calculate thermal resistance and signed heat flow.",
                "R = L / (kA); heat rate = ΔT / R",
@@ -165,20 +182,60 @@ CATALOG = (
                (Field("thickness", "Thickness", "m", 0.1),
                 Field("area", "Wall area", "m²", 2),
                 Field("conductivity", "Conductivity", "W/(m·K)", 0.5),
-                Field("delta_t", "Signed face temperature difference", "K", 20)), wall),
+                Field("delta_t", "Signed face temperature difference", "K", 20)), wall,
+               topic="Heat transfer",
+               aliases=("heat transfer", "conduction", "insulation", "thermal resistance", "fourier")),
     Calculator("shaft-power", "Rotational shaft power", "Energy and machinery",
                "Convert rotational speed and calculate mechanical power.",
                "ω = 2πN / 60; P = τω",
                "Specified torque and speed; excludes losses, acceleration, shaft strength and equipment selection.",
                (Field("torque", "Signed torque", "N·m", 10),
-                Field("rpm", "Signed rotational speed", "rpm", 600)), shaft),
+                Field("rpm", "Signed rotational speed", "rpm", 600)), shaft,
+               topic="Rotating machinery",
+               aliases=("torque", "rpm", "motor", "mechanical power", "angular velocity")),
 )
 BY_SLUG = {c.slug: c for c in CATALOG}
 CATEGORIES = tuple(sorted({c.category for c in CATALOG}))
 
 
+def _terms(text: str) -> list[str]:
+    # Match pipe-flow, pipe_flow and pipe flow, as well as m³ and m3.
+    return re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold())
+
+
+@lru_cache(maxsize=None)
+def _index(c: Calculator) -> dict[str, int]:
+    """Keep the strongest signal for each word. Never index exclusions in caveats."""
+    weights = {}
+    for weight, text in (
+        (6, c.title), (5, " ".join(c.aliases)), (4, c.topic),
+        (3, c.summary), (2, " ".join(f"{f.label} {f.unit}" for f in c.fields)),
+        (1, c.category), (1, c.formula),
+    ):
+        for term in _terms(text):
+            weights.setdefault(term, weight)
+    return weights
+
+
 def find_calculators(query: str = "", category: str = "") -> list[Calculator]:
-    words = query.casefold().split()
-    return [c for c in CATALOG if (not category or c.category == category)
-            and all(word in f"{c.title} {c.category} {c.summary} {c.formula}".casefold()
-                    for word in words)]
+    """Require every query term and prefer exact words, then prefixes."""
+    words = set(_terms(query))
+    if query.strip() and not words:
+        return []
+    ranked = []
+    for c in CATALOG:
+        if category and c.category != category:
+            continue
+        index = _index(c)
+        score = 0
+        for word in words:
+            if word in index:
+                score += 10 + index[word]
+            else:
+                prefix = max((w for key, w in index.items() if key.startswith(word)), default=0)
+                if not prefix:
+                    break
+                score += prefix
+        else:
+            ranked.append((-score, c.title.casefold(), c))
+    return [c for _, _, c in sorted(ranked, key=lambda row: row[:2])]
