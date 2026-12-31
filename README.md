@@ -59,3 +59,13 @@ python axial_deformation.py 1000 0.0001 200000000000 1
 ```
 
 Expected: 10 MPa stress, 0.00005 strain, 0.00005 m extension. Assumes a uniform ideal material and small elastic deformation; excludes buckling, failure, joints and stress concentrations. Not a structural design or safety check.
+
+## Ideal gas state
+
+For an ideal gas with amount n in mol, absolute temperature T in K and absolute pressure p in Pa, V = nRT/p. Density is pM/(RT), with molar mass M in kg/mol and R = 8.314462618 J/(mol·K).
+
+```sh
+python ideal_gas.py 1 300 100000 --molar-mass-kg-mol 0.02897
+```
+
+Expected: about 0.0249434 m³ and 1.16143 kg/m³. Assumes ideal-gas behavior; not applicable to phase changes, high-pressure real-gas modeling or pressure-vessel sizing.
