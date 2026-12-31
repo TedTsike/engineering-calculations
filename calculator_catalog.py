@@ -1,0 +1,184 @@
+"""Shared catalogue and input adapter for all calculator interfaces.
+
+Each calculator declares fields, a sample, formula, assumptions and a callable.
+Numerical work stays in the original pure Python modules.
+"""
+from dataclasses import dataclass
+from typing import Callable, Mapping
+from math import isfinite
+
+from axial_deformation import axial_response
+from buoyancy import displaced_mass_kg, buoyant_force_n, net_vertical_force_n
+from hydraulic_power import hydraulic_power_kw, shaft_input_kw
+from ideal_gas import volume_m3, density_kg_m3
+from pipe_flow import mean_velocity_m_s, reynolds_number, flow_regime
+from sensible_heat import sensible_heat_j, joules_to_kwh, average_heat_rate_w
+from shaft_power import angular_speed_rad_s, shaft_power_w
+from wall_conduction import resistance_k_w, conduction_w
+
+
+@dataclass(frozen=True)
+class Field:
+    key: str
+    label: str
+    unit: str
+    example: float
+
+
+@dataclass(frozen=True)
+class Result:
+    label: str
+    value: float | str
+    unit: str = ""
+
+
+@dataclass(frozen=True)
+class Calculator:
+    slug: str
+    title: str
+    category: str
+    summary: str
+    formula: str
+    assumptions: str
+    fields: tuple[Field, ...]
+    evaluate: Callable[..., list[Result]]
+
+    def example(self) -> dict[str, str]:
+        return {field.key: str(field.example) for field in self.fields}
+
+    def calculate(self, inputs: Mapping[str, str]) -> list[Result]:
+        expected = {field.key for field in self.fields}
+        if set(inputs) != expected:
+            raise ValueError("Provide exactly the listed inputs.")
+        values = []
+        for field in self.fields:
+            try:
+                value = float(inputs[field.key])
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(f"{field.label}: enter a number.") from exc
+            if not isfinite(value):
+                raise ValueError(f"{field.label}: enter a finite number.")
+            values.append(value)
+        try:
+            return self.evaluate(*values)
+        except OverflowError as exc:
+            raise ValueError("The result is outside the supported numerical range.") from exc
+
+
+def hydraulic(p, q, eta):
+    power = hydraulic_power_kw(p, q)
+    return [Result("Ideal fluid power", power, "kW"),
+            Result("Estimated shaft input", shaft_input_kw(power, eta), "kW")]
+
+
+def pipe(q, d, rho, mu):
+    v = mean_velocity_m_s(q, d)
+    re = reynolds_number(rho, v, d, mu)
+    return [Result("Mean velocity", v, "m/s"), Result("Reynolds number", re),
+            Result("Approximate regime", flow_regime(re))]
+
+
+def heat(m, cp, dt, duration):
+    q = sensible_heat_j(m, cp, dt)
+    return [Result("Sensible heat", q, "J"), Result("Energy", joules_to_kwh(q), "kWh"),
+            Result("Average heat rate", average_heat_rate_w(q, duration), "W")]
+
+
+def buoyancy(rho, volume, mass):
+    return [Result("Displaced mass", displaced_mass_kg(rho, volume), "kg"),
+            Result("Buoyant force", buoyant_force_n(rho, volume), "N"),
+            Result("Net vertical force", net_vertical_force_n(rho, volume, mass), "N")]
+
+
+def axial(force, area, modulus, length):
+    stress, strain, extension = axial_response(force, area, modulus, length)
+    return [Result("Nominal stress", stress / 1e6, "MPa"), Result("Strain", strain),
+            Result("Length change", extension, "m")]
+
+
+def gas(amount, temperature, pressure, molar_mass):
+    return [Result("Volume", volume_m3(amount, temperature, pressure), "m³"),
+            Result("Density", density_kg_m3(pressure, temperature, molar_mass), "kg/m³")]
+
+
+def wall(thickness, area, conductivity, dt):
+    return [Result("Thermal resistance", resistance_k_w(thickness, area, conductivity), "K/W"),
+            Result("Heat rate", conduction_w(thickness, area, conductivity, dt), "W")]
+
+
+def shaft(torque, rpm):
+    return [Result("Angular speed", angular_speed_rad_s(rpm), "rad/s"),
+            Result("Shaft power", shaft_power_w(torque, rpm), "W")]
+
+
+CATALOG = (
+    Calculator("hydraulic-power", "Hydraulic power", "Fluid mechanics",
+               "Estimate ideal fluid power and shaft input.",
+               "P = Δp × Q; Pshaft = P / η",
+               "Steady flow and assumed overall efficiency. Not pump selection or operating-limit analysis.",
+               (Field("pressure", "Pressure difference", "bar", 10),
+                Field("flow", "Volumetric flow rate", "L/min", 60),
+                Field("efficiency", "Overall efficiency (0 < η ≤ 1)", "fraction", 0.8)), hydraulic),
+    Calculator("pipe-flow", "Circular pipe flow", "Fluid mechanics",
+               "Find average velocity, Reynolds number and flow regime.",
+               "v = Q / A; Re = ρvD / μ",
+               "Steady incompressible circular flow; regime boundaries are approximate. No pipe sizing or pressure-loss assessment.",
+               (Field("flow", "Volumetric flow rate", "m³/s", 0.001),
+                Field("diameter", "Inner diameter", "m", 0.05),
+                Field("density", "Fluid density", "kg/m³", 1000),
+                Field("viscosity", "Dynamic viscosity", "Pa·s", 0.001)), pipe),
+    Calculator("sensible-heat", "Sensible heat", "Thermal engineering",
+               "Estimate heating or cooling energy and average heat rate.",
+               "Q = mcₚΔT; heat rate = Q / t",
+               "Constant specific heat; no phase change or heat loss. Not electrical heater sizing.",
+               (Field("mass", "Mass", "kg", 10),
+                Field("cp", "Specific heat", "J/(kg·K)", 4180),
+                Field("delta_t", "Signed temperature change", "K", 20),
+                Field("duration", "Duration", "s", 836)), heat),
+    Calculator("buoyancy", "Hydrostatic buoyancy", "Marine engineering",
+               "Calculate displaced mass, buoyant force and net vertical force.",
+               "F = ρgV; Fnet = F − mg",
+               "Static fluid and known displacement; standard gravity. Not vessel stability, safe loading or seaworthiness.",
+               (Field("density", "Fluid density", "kg/m³", 1000),
+                Field("volume", "Displaced volume", "m³", 0.1),
+                Field("mass", "Object mass (0 for buoyancy alone)", "kg", 100)), buoyancy),
+    Calculator("axial-deformation", "Elastic axial deformation", "Mechanics of materials",
+               "Evaluate nominal stress, strain and elongation of an ideal bar.",
+               "σ = F / A; ε = σ / E; ΔL = εL",
+               "Uniform bar and small linear-elastic deformation; excludes buckling, failure and stress concentrations. Not a structural safety check.",
+               (Field("force", "Signed axial force", "N", 1000),
+                Field("area", "Cross-sectional area", "m²", 0.0001),
+                Field("modulus", "Elastic modulus", "Pa", 200000000000),
+                Field("length", "Original length", "m", 1)), axial),
+    Calculator("ideal-gas", "Ideal gas state", "Thermal engineering",
+               "Estimate gas volume and density.",
+               "V = nRT / p; ρ = pM / (RT)",
+               "Ideal gas, absolute temperature and pressure. Not phase change, high-pressure real gas or pressure vessel sizing.",
+               (Field("amount", "Amount of substance", "mol", 1),
+                Field("temperature", "Absolute temperature", "K", 300),
+                Field("pressure", "Absolute pressure", "Pa", 100000),
+                Field("molar_mass", "Molar mass", "kg/mol", 0.02897)), gas),
+    Calculator("wall-conduction", "Plane-wall conduction", "Thermal engineering",
+               "Calculate thermal resistance and signed heat flow.",
+               "R = L / (kA); heat rate = ΔT / R",
+               "Steady one-dimensional conduction, constant conductivity and fixed surface temperatures. No convection, radiation or thermal safety certification.",
+               (Field("thickness", "Thickness", "m", 0.1),
+                Field("area", "Wall area", "m²", 2),
+                Field("conductivity", "Conductivity", "W/(m·K)", 0.5),
+                Field("delta_t", "Signed face temperature difference", "K", 20)), wall),
+    Calculator("shaft-power", "Rotational shaft power", "Energy and machinery",
+               "Convert rotational speed and calculate mechanical power.",
+               "ω = 2πN / 60; P = τω",
+               "Specified torque and speed; excludes losses, acceleration, shaft strength and equipment selection.",
+               (Field("torque", "Signed torque", "N·m", 10),
+                Field("rpm", "Signed rotational speed", "rpm", 600)), shaft),
+)
+BY_SLUG = {c.slug: c for c in CATALOG}
+CATEGORIES = tuple(sorted({c.category for c in CATALOG}))
+
+
+def find_calculators(query: str = "", category: str = "") -> list[Calculator]:
+    words = query.casefold().split()
+    return [c for c in CATALOG if (not category or c.category == category)
+            and all(word in f"{c.title} {c.category} {c.summary} {c.formula}".casefold()
+                    for word in words)]

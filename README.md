@@ -1,6 +1,29 @@
 # Engineering Calculations
 
-Small, dependency-free Python examples for learning engineering calculations.
+A growing, dependency-free engineering calculation toolkit for learning and reusable analysis.
+
+## Engineering Toolbox web app
+
+Run locally with Python 3.10 or newer, from the repository directory:
+
+```sh
+python calculator_app.py
+```
+
+Open **http://127.0.0.1:8000** in a browser. Select a discipline or search the catalogue, choose a calculator, modify its example values, and calculate. Results show units alongside the formula and limitations. The app binds to localhost only; no data is stored, no external services are used, and this development server is not intended for public deployment.
+
+```sh
+python -m unittest -v
+```
+
+### Extend the toolbox
+
+- Add a pure, validated numerical function in its own module, with independent tests.
+- Add one `Calculator` entry to `calculator_catalog.py` (field names, units, example, formula, assumptions and adapter returning labelled `Result` objects).
+- The browser UI and search automatically include the entry; add a reference-result test in `test_calculator_platform.py`.
+- The same catalogue can power future CLI or API interfaces without duplicating numerical functions. Existing individual CLI tools remain available.
+
+This is educational software, not certified engineering design or safety assessment. Check modelling assumptions and independently verify results. AI-assisted implementation.
 
 ## Hydraulic power
 
