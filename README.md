@@ -10,17 +10,31 @@ Run locally with Python 3.10 or newer, from the repository directory:
 python calculator_app.py
 ```
 
-Open **http://127.0.0.1:8000** in a browser. Select a discipline or search the catalogue, choose a calculator, modify its example values, and calculate. Results show units alongside the formula and limitations. The app binds to localhost only; no data is stored, no external services are used, and this development server is not intended for public deployment.
+Open **http://127.0.0.1:8000**. Press `/` to search, type a quantity, unit or name (try `pump`, `torque`, `heat`, `stress` or `Reynolds`), and press Enter to open the first match. Use the arrow keys to browse matches and Esc to clear the query. A discipline filter narrows the results. **Show formulas** lets you compare equations before opening a calculator.
+
+Bookmark a search such as [heat transfer](http://127.0.0.1:8000/?q=heat+transfer) or go straight to [pipe flow](http://127.0.0.1:8000/calculator/pipe-flow). Edit the example inputs using the displayed units, calculate and check the assumptions. **Reset example** restores the defaults. **Back to results** keeps your search and discipline.
+
+The server binds to localhost only. It uses no external services or persistent storage. Searches appear in URLs and can appear in browser history and server logs. Numeric inputs are submitted by POST. This server is for local use only. Without JavaScript, press Enter to submit a search and use the result links.
+
+Run the standard library tests with
 
 ```sh
 python -m unittest -v
+```
+
+For optional desktop and mobile browser checks, install Playwright in a development virtual environment and run the following commands. Set `CHROMIUM_PATH` to an existing Chromium executable to skip the browser download.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python browser_check.py
 ```
 
 ### Extend the toolbox
 
 - Add a pure, validated numerical function in its own module, with independent tests.
 - Add one `Calculator` entry to `calculator_catalog.py` (field names, units, example, formula, assumptions and adapter returning labelled `Result` objects).
-- The browser UI and search automatically include the entry; add a reference-result test in `test_calculator_platform.py`.
+- Include a short topic and aliases for useful search terms. Titles, topics, aliases, input labels, units, summaries, disciplines and formulas are indexed automatically. Add a reference-result test in `test_calculator_platform.py`.
 - The same catalogue can power future CLI or API interfaces without duplicating numerical functions. Existing individual CLI tools remain available.
 
 This is educational software, not certified engineering design or safety assessment. Check modelling assumptions and independently verify results. AI-assisted implementation.

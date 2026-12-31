@@ -112,3 +112,52 @@ class WebTests(unittest.TestCase):
         status, body = self.request("/style.css")
         self.assertEqual(status, "200 OK")
         self.assertIn("@media", body)
+
+    def test_accessible_controls_and_caveats(self):
+        _, html = self.request("/")
+        self.assertIn('role="search"', html)
+        self.assertIn('for="q"', html)
+        self.assertIn('aria-live="polite"', html)
+        self.assertIn('aria-controls="disciplines"', html)
+        for c in CATALOG:
+            with self.subTest(slug=c.slug):
+                _, html = self.request("/calculator/" + c.slug)
+                self.assertIn("Educational estimates only", html)
+                self.assertIn(c.assumptions, html)
+                self.assertIn('aria-labelledby="results"', html)
+                for field in c.fields:
+                    self.assertIn(f'for="{field.key}"', html)
+                    self.assertIn(f'id="{field.key}"', html)
+                    self.assertIn(f'<span>{field.unit}</span>', html)
+
+    def test_search_context_survives_calculation(self):
+        query = urlencode({"q": "pump", "category": "Fluid mechanics"})
+        suffix = "?q=pump&amp;category=Fluid+mechanics"
+        path = "/calculator/hydraulic-power"
+        _, html = self.request("/", query=query)
+        self.assertIn(f'href="{path}{suffix}"', html)
+        self.assertNotIn('/calculator/pipe-flow', html)
+        _, html = self.request(path, "POST", BY_SLUG["hydraulic-power"].example(), query)
+        self.assertIn(f'href="/{suffix}"', html)
+        self.assertIn(f'href="{path}{suffix}"', html)
+        self.assertIn(f'action="{path}{suffix}"', html)
+
+    def test_empty_discipline_offers_global_match(self):
+        _, html = self.request("/", query="q=torque&category=Fluid+mechanics")
+        self.assertIn('href="/?q=torque">Search all disciplines', html)
+        self.assertIn('Clear all filters', html)
+
+    def test_invalid_posts_and_query_limits(self):
+        for params in ({"rpm": "nan", "torque": "0"}, {"rpm": "1"},
+                       [("rpm", "1"), ("rpm", "2"), ("torque", "10")]):
+            status, html = self.request("/calculator/shaft-power", "POST", params)
+            self.assertEqual(status, "400 Bad Request")
+            self.assertIn('role="alert"', html)
+            self.assertNotIn('class="result"', html)
+        for path in ("/", "/calculator/shaft-power"):
+            self.assertEqual(self.request(path, query="q=" + "x" * 4097)[0], "400 Bad Request")
+
+    def test_local_assets(self):
+        for path in ("/toolbox.js", "/shaft.svg"):
+            self.assertEqual(self.request(path)[0], "200 OK")
+        self.assertEqual(self.request("/calculator_app.py")[0], "404 Not Found")

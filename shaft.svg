@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280" fill="none" stroke="#91c5ff" stroke-width="1.2">
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0v5" stroke-width=".7" opacity=".55"/>
+    </pattern>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#265490"/><stop offset=".25" stop-color="#3167ad"/>
+      <stop offset=".6" stop-color="#143e7b"/><stop offset="1" stop-color="#0f305e"/>
+    </linearGradient>
+    <ellipse id="hole" rx="3.6" ry="8" fill="#10336c"/>
+    <path id="tick" d="M-5 6 5-6"/>
+  </defs>
+  <g transform="translate(246 143) rotate(-17)">
+    <!-- Projection lines and dimensions -->
+    <g opacity=".75" stroke-width=".85">
+      <path d="M-151 -36v-112m100 46v-46M-182-126H-16M-112-84H-4
+               M79 63v74M183 41v96M48 112h161M184-35h60M184 35h60M224-74V75
+               M-179-35h-57M-179 35h-57M-213-60V60"/>
+      <use href="#tick" x="-151" y="-126"/><use href="#tick" x="-51" y="-126"/>
+      <use href="#tick" x="79" y="112"/><use href="#tick" x="183" y="112"/>
+      <use href="#tick" x="224" y="-35"/><use href="#tick" x="224" y="35"/>
+      <use href="#tick" x="-213" y="-35"/><use href="#tick" x="-213" y="35"/>
+    </g>
+    <g fill="#b1d6ff" font-family="monospace" font-size="12" stroke="none">
+      <text x="-125" y="-133">100</text><text x="120" y="105">104</text>
+      <text transform="translate(218 11) rotate(-90)">Ø70</text>
+      <text transform="translate(-220 11) rotate(-90)">Ø70</text>
+    </g>
+    <!-- Stub, shoulder and bolted flange -->
+    <g fill="url(#steel)">
+      <path d="M-151-35a16 35 0 0 0 0 70H-60v-70z"/>
+      <path d="M-88-55a25 55 0 0 0 0 110h48V-55z"/>
+      <path d="M-51-101a46 101 0 0 0 0 202h26v-202z"/>
+    </g>
+    <path d="M-158-30h50m-57 37h51m-44 20h46M-106-37h18M-108 27h13M-64-101a46 101 0 0 0 0 202" opacity=".6"/>
+    <path d="M-52-101a46 101 0 0 0 0 202h26a46 101 0 0 1 0-202z" fill="url(#hatch)"/>
+    <g fill="#163e79">
+      <ellipse cx="-25" rx="46" ry="101"/><ellipse cx="-25" rx="44" ry="96"/>
+      <ellipse cx="-25" rx="37" ry="82" stroke-dasharray="10 3 2 3" stroke-width=".7"/>
+    </g>
+    <use href="#hole" x="-25" y="-82"/><use href="#hole" x="-25" y="82"/>
+    <use href="#hole" x="-62"/><use href="#hole" x="12"/>
+    <use href="#hole" x="-51" y="-58"/><use href="#hole" x="-51" y="58"/>
+    <use href="#hole" x="1" y="-58"/><use href="#hole" x="1" y="58"/>
+    <path d="M-25-124v248" stroke-dasharray="12 4 2 4" opacity=".65"/>
+    <!-- Machined hub, keyway and hollow end -->
+    <g fill="url(#steel)">
+      <path d="M-25-58a26 58 0 0 0 0 116H75V-58z"/>
+      <path d="M75-58a26 58 0 0 0 0 116l5-4V-54z"/>
+      <ellipse cx="80" rx="24" ry="54" fill="#1b4783"/>
+      <path d="M80-35a16 35 0 0 0 0 70h103v-70z"/>
+      <ellipse cx="183" rx="16" ry="35" fill="#205191"/>
+      <ellipse cx="183" rx="14" ry="31" fill="url(#hatch)"/>
+      <ellipse cx="183" rx="7" ry="16" fill="#0e2d60"/>
+    </g>
+    <path d="M-3-58a26 58 0 0 0 0 116M2-58a26 58 0 0 0 0 116M-46-35h21m-25 56h20m-9 26h21
+             M-11-51H55M-21-24h69M-22 15h68M-14 40h65M-7 51h67M70 21h95M76 31h96" opacity=".74"/>
+    <path d="M100-26h59l-4 10H96z" fill="#0e2d60"/><path d="M96-16l8-5h53M104-21l-4-5"/>
+    <path d="M-270 0h544M183-61V65" stroke-dasharray="19 5 3 5" opacity=".85"/>
+  </g>
+</svg>
