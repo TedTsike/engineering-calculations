@@ -69,3 +69,13 @@ python ideal_gas.py 1 300 100000 --molar-mass-kg-mol 0.02897
 ```
 
 Expected: about 0.0249434 m³ and 1.16143 kg/m³. Assumes ideal-gas behavior; not applicable to phase changes, high-pressure real-gas modeling or pressure-vessel sizing.
+
+## Plane-wall conduction
+
+For steady, one-dimensional conduction through a uniform planar layer, thermal resistance is R = L/(kA) in K/W and signed heat rate is (T₁ − T₂)/R in W. Use metres, m², W/(m·K), and K temperature difference.
+
+```sh
+python wall_conduction.py 0.1 2 0.5 20
+```
+
+Expected: 0.1 K/W and 200 W toward the second surface. Assumes constant conductivity, fixed face temperatures, no edge effects, radiation or convection. Not a building energy certification or thermal safety assessment.
