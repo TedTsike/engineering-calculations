@@ -49,3 +49,13 @@ python buoyancy.py 1000 0.1 --object-mass-kg 100
 ```
 
 Expected: 100 kg displaced fluid, 980.665 N buoyancy and zero net vertical force. Assumes static fluid and known displacement; does not predict floating equilibrium, vessel stability, safe loading or seaworthiness.
+
+## Elastic axial deformation
+
+For a uniform bar in uniaxial linear-elastic loading, nominal stress is σ = F/A, strain is ε = σ/E, and length change is ΔL = εL. Use N, m², Pa and m. Negative force represents compression.
+
+```sh
+python axial_deformation.py 1000 0.0001 200000000000 1
+```
+
+Expected: 10 MPa stress, 0.00005 strain, 0.00005 m extension. Assumes a uniform ideal material and small elastic deformation; excludes buckling, failure, joints and stress concentrations. Not a structural design or safety check.
