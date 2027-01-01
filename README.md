@@ -1,6 +1,21 @@
 # Engineering Calculations
 
-A growing, dependency-free engineering calculation toolkit for learning and reusable analysis.
+**Engineering Toolbox** is a local Python app for exploring engineering calculations. Search by quantity or unit, change the example inputs and see results alongside the formulas and assumptions. The app runs without third-party dependencies.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/screenshots/library-mobile.png">
+  <img alt="Engineering Toolbox library with search, discipline filters and eight illustrated calculator cards" src="docs/screenshots/library.png">
+</picture>
+
+<details>
+<summary>Preview a calculation · Circular pipe flow</summary>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/screenshots/pipe-flow-mobile.png">
+  <img alt="Circular pipe flow calculator showing input units, mean velocity, Reynolds number, flow regime and model assumptions" src="docs/screenshots/pipe-flow.png">
+</picture>
+
+</details>
 
 ## Engineering Toolbox web app
 
