@@ -178,3 +178,17 @@ class WebTests(unittest.TestCase):
         self.assertIn("enter a number", html)
         self.assertNotIn("<dl>", html)
         self.assertIn('id="output"', html)
+
+    def test_workspace_controls(self):
+        _, html = self.request("/")
+        self.assertIn('class="diagram"', html)
+        self.assertIn('aria-label="List view"', html)
+        for c in CATALOG:
+            with self.subTest(slug=c.slug):
+                self.assertIn(f'aria-label="Favorite {c.title}"', html)
+                self.assertIn(f'data-slug="{c.slug}"', html)
+
+    def test_diagram_fallback_for_new_calculators(self):
+        from calculator_diagrams import drawing
+        self.assertIn('aria-hidden="true"', drawing("unregistered-calculator"))
+        self.assertIn('<svg', drawing("unregistered-calculator"))

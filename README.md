@@ -10,11 +10,13 @@ Run locally with Python 3.10 or newer, from the repository directory:
 python calculator_app.py
 ```
 
-Open **http://127.0.0.1:8000**. Press `/` to search, type a quantity, unit or name (try `pump`, `torque`, `heat`, `stress` or `Reynolds`), and press Enter to open the first match. Use the arrow keys to browse matches and Esc to clear the query. A discipline filter narrows the results. **Show formulas** lets you compare equations before opening a calculator.
+Open **http://127.0.0.1:8000**. Press `/` to search, type a quantity, unit or name (try `pump`, `torque`, `heat`, `stress` or `Reynolds`), and press Enter to open the first match. Use the arrow keys to browse matches and Esc to clear the query. A discipline filter narrows the results. **Show formulas** lets you compare equations before opening a calculator. Switch between illustrated cards and a compact list. The drawings are conceptual and do not change scale with the inputs.
 
-Bookmark a search such as [heat transfer](http://127.0.0.1:8000/?q=heat+transfer) or go straight to [pipe flow](http://127.0.0.1:8000/calculator/pipe-flow). Edit the example inputs using the displayed units, calculate and check the assumptions. **Reset example** restores the defaults. **Back to results** keeps your search and discipline.
+Use the star on a card or calculator to save a shortcut in **Favorites**. This browser stores only the names and identifiers of starred calculators for the local site. Click the star again to remove a shortcut.
 
-The server binds to localhost only. It uses no external services or persistent storage. Searches appear in URLs and can appear in browser history and server logs. Numeric inputs are submitted by POST. This server is for local use only. Without JavaScript, press Enter to submit a search and use the result links.
+Bookmark a search such as [heat transfer](http://127.0.0.1:8000/?q=heat+transfer) or go straight to [pipe flow](http://127.0.0.1:8000/calculator/pipe-flow). Edit the example inputs using the displayed units. After a brief pause the local Python engine validates your inputs and updates the results. Select **Calculate** to jump to results or an error. Check the formula and assumptions before using a value. **Reset example** restores the defaults. **Back to results** keeps your search and discipline.
+
+The server binds to localhost only. It uses no external services or persistent storage. Searches appear in URLs and can appear in browser history and server logs. Numeric inputs are submitted by POST. This server is for local use only. Without JavaScript, press Enter to submit a search, open a result and select **Calculate** after each edit.
 
 Run the standard library tests with
 
@@ -34,7 +36,7 @@ python browser_check.py
 
 - Add a pure, validated numerical function in its own module, with independent tests.
 - Add one `Calculator` entry to `calculator_catalog.py` (field names, units, example, formula, assumptions and adapter returning labelled `Result` objects).
-- Include a short topic and aliases for useful search terms. Titles, topics, aliases, input labels, units, summaries, disciplines and formulas are indexed automatically. Add a reference-result test in `test_calculator_platform.py`.
+- Include a short topic and aliases for useful search terms. Titles, topics, aliases, input labels, units, summaries, disciplines and formulas are indexed automatically. An optional diagram in `calculator_diagrams.py` can illustrate a model. New entries get a generic icon by default. Add a reference-result test in `test_calculator_platform.py`.
 - The same catalogue can power future CLI or API interfaces without duplicating numerical functions. Existing individual CLI tools remain available.
 
 This is educational software, not certified engineering design or safety assessment. Check modelling assumptions and independently verify results. AI-assisted implementation.

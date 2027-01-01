@@ -1,6 +1,8 @@
 """Small line icons. New catalogue entries can use the default calculator glyph."""
 
 PATHS = {
+    "star": "M12 2 15.1 8.5 22 9.5 17 14.4 18.2 21 12 17.8 5.8 21 7 14.4 2 9.5 8.9 8.5Z",
+    "list": "M3 5h.5m4 0H21M3 12h.5m4 0H21M3 19h.5m4 0H21",
     "logo": "M12 2 22 7.5v9L12 22 2 16.5v-9Z M2 7.5l10 5.6 10-5.6M12 13v9 M7 10.3l10-5.5 M7 10.3v5",
     "help": "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.3 12 14 M12 17h.1",
     "info": "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6M12 7h.1",

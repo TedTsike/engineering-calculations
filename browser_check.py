@@ -25,6 +25,23 @@ def check_width(browser, base, width):
 
     page.goto(base)
     check_fit()
+    page.get_by_role("button", name="List view").click()
+    expect(page.get_by_role("button", name="List view")).to_have_attribute("aria-pressed", "true")
+    check_fit()
+    page.get_by_role("button", name="Grid view").click()
+    star = page.get_by_role("button", name="Favorite Circular pipe flow")
+    star.click()
+    page.reload()
+    expect(star).to_have_attribute("aria-pressed", "true")
+    page.locator(".saved summary").click()
+    page.locator("#saved-links a").click()
+    expect(page.locator("h1")).to_have_text("Circular pipe flow")
+    star.click()
+    page.goto(base)
+    expect(star).to_have_attribute("aria-pressed", "false")
+    page.locator(".guide summary").click()
+    page.keyboard.press("Escape")
+    expect(page.locator(".guide summary")).to_be_focused()
     page.keyboard.press("/")
     query = page.get_by_role("searchbox")
     expect(query).to_be_focused()
@@ -44,7 +61,7 @@ def check_width(browser, base, width):
     expect(entries).to_have_count(len(CATALOG))
     page.get_by_label("Show formulas").check()
     expect(page.locator(".equation").first).to_be_visible()
-    if width <= 800:
+    if width <= 1000:
         page.locator("#toggle").click()
     page.locator("nav a", has_text="Fluid mechanics").click()
     expect(entries).to_have_count(2)
@@ -58,7 +75,9 @@ def check_width(browser, base, width):
     expect(page.locator("h1")).to_have_text("Hydraulic power")
     # Preview changes without a navigation. Invalid input must remove old results.
     flow = page.locator("#flow")
+    initial_y = flow.bounding_box()["y"]
     flow.fill("120")
+    assert abs(flow.bounding_box()["y"] - initial_y) < 1
     expect(page.locator(".result dd").first).to_have_text("2 kW")
     expect(flow).to_be_focused()
     flow.fill("-1")
@@ -105,6 +124,21 @@ def check_width(browser, base, width):
     print(f"{width}px: search, keyboard, filters, invalid input, reset and {len(CATALOG)} examples passed")
 
 
+def check_fallback(browser, base):
+    page = browser.new_page(java_script_enabled=False, viewport={"width": 375, "height": 800})
+    page.goto(base)
+    search = page.get_by_role("searchbox")
+    search.fill("torque")
+    search.press("Enter")
+    expect(page.locator(".entry")).to_have_count(1)
+    page.locator(".entry").click()
+    page.locator("#torque").fill("20")
+    page.get_by_role("button", name="Calculate").click()
+    expect(page.locator("dd").last).to_have_text("1256.6371 W")
+    page.close()
+    print("Search and calculation without JavaScript passed")
+
+
 if __name__ == "__main__":
     with make_server("127.0.0.1", 0, application, handler_class=QuietHandler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -112,5 +146,6 @@ if __name__ == "__main__":
             browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
             for width in (1440, 390):
                 check_width(browser, f"http://127.0.0.1:{server.server_port}/", width)
+            check_fallback(browser, f"http://127.0.0.1:{server.server_port}/")
             browser.close()
         server.shutdown()
