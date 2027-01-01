@@ -161,3 +161,20 @@ class WebTests(unittest.TestCase):
         for path in ("/toolbox.js", "/shaft.svg"):
             self.assertEqual(self.request(path)[0], "200 OK")
         self.assertEqual(self.request("/calculator_app.py")[0], "404 Not Found")
+
+    def test_initial_results_use_validated_example(self):
+        for c in CATALOG:
+            with self.subTest(slug=c.slug):
+                path = "/calculator/" + c.slug
+                _, page = self.request(path)
+                _, posted = self.request(path, "POST", c.example())
+                self.assertIn('data-state="example"', page)
+                self.assertIn('data-state="submitted"', posted)
+                self.assertEqual(page.split('<dl>')[1].split('</dl>')[0],
+                                 posted.split('<dl>')[1].split('</dl>')[0])
+
+    def test_preview_error_never_displays_example_results(self):
+        _, html = self.request("/calculator/shaft-power", "POST", {"rpm": "", "torque": "1"})
+        self.assertIn("enter a number", html)
+        self.assertNotIn("<dl>", html)
+        self.assertIn('id="output"', html)

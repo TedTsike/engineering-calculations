@@ -100,17 +100,61 @@ document.addEventListener("click", event => {
   if (!guide.contains(event.target)) guide.open = false;
 });
 
+// A preview uses the same validated POST as Calculate. Never move focus while typing.
 const inputs = document.querySelector("#inputs");
 if (inputs) {
-  const results = document.querySelector(".results dl");
-  const alert = document.querySelector(".error");
-  if (alert) alert.focus();
-  if (results) document.querySelector(".results").focus();
-  inputs.addEventListener("input", () => {
-    if (alert) alert.hidden = true;
-    if (results) {
-      results.hidden = true;
-      document.querySelector("#stale").hidden = false;
+  const output = document.querySelector("#output");
+  const stale = document.querySelector("#stale");
+  const error = document.querySelector(".error");
+  const panel = document.querySelector(".results");
+  let previewTimer;
+  let preview;
+
+  function cancelPreview() {
+    clearTimeout(previewTimer);
+    preview?.abort();
+  }
+
+  async function calculate(explicit) {
+    cancelPreview();
+    const controller = new AbortController();
+    preview = controller;
+    try {
+      const response = await fetch(inputs.action, {
+        method: "POST", body: new URLSearchParams(new FormData(inputs)),
+        signal: controller.signal
+      });
+      if (!response.ok && response.status !== 400) throw new Error();
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      if (controller.signal.aborted) return;
+      output.replaceChildren(...page.querySelector("#output").childNodes);
+      output.hidden = false;
+      stale.hidden = true;
+      error.textContent = page.querySelector(".error").textContent;
+      error.hidden = response.ok;
+      if (explicit) (response.ok ? panel : error).focus();
+    } catch {
+      if (controller.signal.aborted) return;
+      if (explicit) inputs.submit();
+      else stale.textContent = "Preview unavailable. Select Calculate to retry.";
     }
+  }
+
+  if (!error.hidden) error.focus();
+  else if (panel.dataset.state === "submitted") panel.focus();
+  inputs.addEventListener("input", () => {
+    cancelPreview();
+    error.hidden = output.hidden = true;
+    stale.hidden = false;
+    if (!inputs.checkValidity()) {
+      stale.textContent = "Complete every field with a number.";
+      return;
+    }
+    stale.textContent = "Updating results…";
+    previewTimer = setTimeout(() => calculate(false), 320);
+  });
+  inputs.addEventListener("submit", event => {
+    event.preventDefault();
+    calculate(true);
   });
 }

@@ -108,6 +108,9 @@ def catalogue(query, category):
 
 
 def calculator_page(c, values, results=None, error=None, *, suffix=""):
+    example = results is None and error is None
+    if example:
+        results = c.calculate(c.example())
     url = f"/calculator/{e(c.slug)}{suffix}"
     fields = "".join(
         f'<label for="{e(f.key)}">{e(f.label)}'
@@ -119,8 +122,9 @@ def calculator_page(c, values, results=None, error=None, *, suffix=""):
         f'{e(format(r.value, ".8g") if isinstance(r.value, (float, int)) else r.value)}'
         f' <small>{e(r.unit)}</small></dd></div>' for r in results or [])
     output = (f'<dl>{rows}</dl>' if rows else
-              '<p>Enter your values and select Calculate to see results.</p>')
-    alert = f'<p class="error" role="alert" tabindex="-1">{e(error)}</p>' if error else ""
+              '<p>Check the highlighted input message.</p>')
+    alert = (f'<p class="error" role="alert" tabindex="-1" {"" if error else "hidden"}>'
+             f'{e(error or "")}</p>')
     return layout(c.title, f"""<div class="shell detail">
     <a class="back" href="/{suffix}">{icon("back")}{"Back to results" if suffix else "All calculators"}</a>
     <div class="title"><span class="symbol">{icon(c.slug)}</span>
@@ -131,9 +135,10 @@ def calculator_page(c, values, results=None, error=None, *, suffix=""):
     {alert}<form method="post" action="{url}" id="inputs">{fields}
     <div class="actions"><button type="submit">Calculate {icon("forward")}</button>
     <a href="{url}">{icon("reset")}Reset example</a></div></form></section>
-    <div><section class="panel results" aria-labelledby="results" tabindex="-1">
-    <h2 id="results">{icon("chart")}Results</h2>{output}
-    <p hidden id="stale">Inputs changed. Calculate again to update results.</p></section>
+    <div><section class="panel results" aria-labelledby="results" tabindex="-1" data-state="{"example" if example else "submitted"}">
+    <h2 id="results">{icon("chart")}Results</h2>
+    <div aria-live="polite" aria-atomic="true"><div id="output">{output}</div>
+    <p hidden id="stale"></p></div></section>
     <section class="panel notes"><h2>Formula</h2><div class="formula">{e(c.formula)}</div>
     <h3>Assumptions and limits</h3><p>{e(c.assumptions)}</p></section></div>
     </div></div>""")
