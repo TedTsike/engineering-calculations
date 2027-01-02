@@ -18,6 +18,7 @@ from pipe_flow import mean_velocity_m_s, reynolds_number, flow_regime
 from sensible_heat import sensible_heat_j, joules_to_kwh, average_heat_rate_w
 from shaft_power import angular_speed_rad_s, shaft_power_w
 from wall_conduction import resistance_k_w, conduction_w
+from spring_energy import linear_spring
 from stream_energy_balance import stream_energy_balance
 from thermal_expansion import linear_expansion
 from hydrostatic_pressure import hydrostatic_pressures
@@ -137,6 +138,11 @@ def stream(hot_flow, hot_cp, hot_in, hot_out, cold_flow, cold_cp, cold_in):
             Result("Cold outlet temperature", cold_out, "K")]
 
 
+def spring(stiffness, displacement):
+    force, energy = linear_spring(stiffness, displacement)
+    return [Result("Restoring force", force, "N"), Result("Stored energy", energy, "J")]
+
+
 CATALOG = (
     Calculator("hydraulic-power", "Hydraulic power", "Fluid mechanics",
                "Estimate ideal fluid power and shaft input.",
@@ -245,6 +251,14 @@ CATALOG = (
                 Field("cold_in", "Cold inlet temperature", "K", 290)), stream,
                topic="Energy balances",
                aliases=("heat exchanger", "counterflow", "thermal power", "mass flow", "first law")),
+    Calculator("spring-energy", "Linear spring force and energy", "Mechanics of materials",
+               "Calculate ideal restoring force and stored elastic energy.",
+               "F = −kx; U = ½kx²",
+               "Ideal conservative spring, constant positive stiffness and displacement measured from equilibrium. Excludes dynamic response, damping, coil geometry and load ratings.",
+               (Field("stiffness", "Spring stiffness", "N/m", 200),
+                Field("displacement", "Signed displacement", "m", 0.1)), spring,
+               topic="Elasticity",
+               aliases=("spring constant", "elastic potential energy", "hooke law", "restoring force")),
 )
 BY_SLUG = {c.slug: c for c in CATALOG}
 CATEGORIES = tuple(sorted({c.category for c in CATALOG}))

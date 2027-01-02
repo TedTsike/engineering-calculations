@@ -31,6 +31,7 @@ PATHS = {
     "hydrostatic-pressure": "M4 3v18h16V3M4 9h16M15 10v8m-3-3 3 3 3-3M8 15h.1",
     "thermal-expansion": "M3 9h12v6H3zM15 9h5v6h-5M16 4v3m0 10v3M17 19h5l-2-2m2 2-2 2",
     "stream-energy-balance": "M2 6h20l-4-3m4 3-4 3M22 18H2l4-3m-4 3 4 3M8 9v6m4-6v6m4-6v6",
+    "spring-energy": "M2 4v16m0-8h3l2-5 3 10 3-10 3 10 2-5h4M19 7h3v10h-3",
 }
 DEFAULT = "M5 2h14v20H5zM8 6h8v3H8zM9 13h.1m3 0h.1m3 0h.1M9 17h.1m3 0h.1m3 0h.1"
 

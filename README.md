@@ -173,3 +173,13 @@ python stream_energy_balance.py 1 4000 350 330 2 4000 290
 ```
 
 Expected: 80,000 W transferred and a 300 K cold outlet. The passive bounds require cold inlet ≤ hot outlet ≤ hot inlet and inferred cold outlet ≤ hot inlet. They do not establish exchanger feasibility, effectiveness, arrangement or sizing; no phase change or operating-limit prediction.
+
+## Linear spring force and energy
+
+For an ideal conservative linear spring, the restoring force is F = −kx and stored potential energy U = ½kx². Inputs use N/m and signed displacement in m relative to equilibrium.
+
+```sh
+python spring_energy.py 200 0.1
+```
+
+Expected: −20 N restoring force and 1 J stored energy. Negative restoring force opposes positive displacement. This simple model excludes damping, dynamic behavior, spring geometry, fatigue and load ratings.

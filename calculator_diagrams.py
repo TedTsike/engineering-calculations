@@ -108,6 +108,15 @@ DRAWINGS = {
 <path class="fine" d="M65 39v13m-3-4 3 4 3-4M100 39v13m-3-4 3 4 3-4M135 39v13m-3-4 3 4 3-4"/>
 <text x="15" y="22">Tₕ</text><text x="166" y="77">T꜀</text><text x="91" y="16">Q̇</text>
 """,
+    "spring-energy": """
+<path class="solid" d="M19 18h8v56h-8Z"/><path class="fine" d="M19 27l-9 8m9 6-9 8m9 6-9 8"/>
+<path class="heavy" d="M27 46h9l7-13 12 26 12-26 12 26 12-26 12 26 12-13h10"/>
+<rect class="tint" x="125" y="31" width="27" height="31"/>
+<path class="dashed" d="M105 12v20m0 30v20M139 64v18"/>
+<path class="fine" d="M105 76h34m-30-4-4 4 4 4m26-8 4 4-4 4"/>
+<text x="119" y="89">x</text><path class="heavy" d="M123 20H89l6-5m-6 5 6 5"/>
+<text x="103" y="10">F</text>
+""",
 }
 
 
