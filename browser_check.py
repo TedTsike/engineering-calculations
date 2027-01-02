@@ -47,7 +47,7 @@ def check_width(browser, base, width):
     expect(query).to_be_focused()
     query.fill("heat")
     entries = page.locator(".entry")
-    expect(entries).to_have_count(2)
+    expect(entries).to_have_count(3)
     expect(entries.first).to_contain_text("Sensible heat")
     query.press("ArrowDown")
     page.keyboard.press("ArrowDown")

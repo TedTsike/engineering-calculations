@@ -163,3 +163,13 @@ python thermal_expansion.py 2 0.000012 50
 ```
 
 Expected: 0.0012 m extension and 2.0012 m final length. Assumes small thermal strain, a constant coefficient and no external restraint. Not a clearance, restraint stress or structural safety check.
+
+## Fluid stream energy balance
+
+For two steady streams with constant specific heats and no external heat loss, the transfer rate is Q̇ = ṁh cₚ,h (Th,in − Th,out). The inferred cold outlet is Tc,in + Q̇/(ṁc cₚ,c). Input temperatures are absolute K, flow rates kg/s and specific heats J/(kg·K).
+
+```sh
+python stream_energy_balance.py 1 4000 350 330 2 4000 290
+```
+
+Expected: 80,000 W transferred and a 300 K cold outlet. The passive bounds require cold inlet ≤ hot outlet ≤ hot inlet and inferred cold outlet ≤ hot inlet. They do not establish exchanger feasibility, effectiveness, arrangement or sizing; no phase change or operating-limit prediction.

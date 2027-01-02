@@ -17,14 +17,14 @@ class CatalogueTests(unittest.TestCase):
         expected = {"hydraulic-power": 1, "pipe-flow": 0.5092958179,
                     "sensible-heat": 836000, "buoyancy": 100,
                     "axial-deformation": 10, "ideal-gas": 0.024943387854,
-                    "wall-conduction": 0.1, "shaft-power": 62.8318530718, "hydrostatic-pressure": 19.6133, "thermal-expansion": 0.0012}
+                    "wall-conduction": 0.1, "shaft-power": 62.8318530718, "hydrostatic-pressure": 19.6133, "thermal-expansion": 0.0012, "stream-energy-balance": 80000}
         for slug, value in expected.items():
             with self.subTest(slug=slug):
                 self.assertAlmostEqual(BY_SLUG[slug].calculate(BY_SLUG[slug].example())[0].value, value)
 
     def test_search_and_category(self):
         self.assertEqual([c.slug for c in find_calculators("reynolds")], ["pipe-flow"])
-        self.assertEqual(len(find_calculators(category="Thermal engineering")), 3)
+        self.assertEqual(len(find_calculators(category="Thermal engineering")), 4)
         self.assertFalse(find_calculators("not-a-real-calculator"))
 
     def test_search_vocabulary_and_ranking(self):
@@ -32,12 +32,12 @@ class CatalogueTests(unittest.TestCase):
             "torque": "shaft-power", "  rEyNoLdS  ": "pipe-flow", "pump": "hydraulic-power",
             "heat": "sensible-heat", "stress": "axial-deformation", "wall heat": "wall-conduction",
             "Re": "pipe-flow", "pipe-flo": "pipe-flow", "m3/s": "pipe-flow",
-            "water head": "hydrostatic-pressure", "thermal expansion": "thermal-expansion", "gas law": "ideal-gas", "Archimedes": "buoyancy", "rotat pow": "shaft-power",
+            "water head": "hydrostatic-pressure", "thermal expansion": "thermal-expansion", "heat exchanger": "stream-energy-balance", "gas law": "ideal-gas", "Archimedes": "buoyancy", "rotat pow": "shaft-power",
         }.items():
             with self.subTest(query=query):
                 self.assertEqual(find_calculators(query)[0].slug, expected)
         self.assertEqual([c.slug for c in find_calculators("heat")],
-                         ["sensible-heat", "wall-conduction"])
+                         ["sensible-heat", "stream-energy-balance", "wall-conduction"])
 
     def test_disciplines_and_search_intersect(self):
         self.assertEqual(len(find_calculators("power", "Fluid mechanics")), 1)

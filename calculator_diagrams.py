@@ -101,6 +101,13 @@ DRAWINGS = {
 <text x="123" y="85">ΔL</text><path class="fine" d="M53 70h57m-52-4h47M31 39v18"/>
 <path class="heavy" d="M81 33q-5-5 0-10m14 10q-5-5 0-10m14 10q-5-5 0-10"/>
 """,
+    "stream-energy-balance": """
+<rect class="solid" x="45" y="18" width="109" height="55" rx="7"/>
+<path class="tint" d="M45 46h109v20q0 7-7 7H52q-7 0-7-7Z"/>
+<path class="heavy" d="M12 33h176m-8-5 8 5-8 5M188 59H12l8-5m-8 5 8 5"/>
+<path class="fine" d="M65 39v13m-3-4 3 4 3-4M100 39v13m-3-4 3 4 3-4M135 39v13m-3-4 3 4 3-4"/>
+<text x="15" y="22">Tₕ</text><text x="166" y="77">T꜀</text><text x="91" y="16">Q̇</text>
+""",
 }
 
 

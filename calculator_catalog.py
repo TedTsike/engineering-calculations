@@ -18,6 +18,7 @@ from pipe_flow import mean_velocity_m_s, reynolds_number, flow_regime
 from sensible_heat import sensible_heat_j, joules_to_kwh, average_heat_rate_w
 from shaft_power import angular_speed_rad_s, shaft_power_w
 from wall_conduction import resistance_k_w, conduction_w
+from stream_energy_balance import stream_energy_balance
 from thermal_expansion import linear_expansion
 from hydrostatic_pressure import hydrostatic_pressures
 
@@ -129,6 +130,13 @@ def expansion(length, coefficient, delta_t):
     return [Result("Length change", change, "m"), Result("Final length", final, "m")]
 
 
+def stream(hot_flow, hot_cp, hot_in, hot_out, cold_flow, cold_cp, cold_in):
+    power, cold_out = stream_energy_balance(hot_flow, hot_cp, hot_in, hot_out,
+                                            cold_flow, cold_cp, cold_in)
+    return [Result("Thermal power transferred", power, "W"),
+            Result("Cold outlet temperature", cold_out, "K")]
+
+
 CATALOG = (
     Calculator("hydraulic-power", "Hydraulic power", "Fluid mechanics",
                "Estimate ideal fluid power and shaft input.",
@@ -224,6 +232,19 @@ CATALOG = (
                 Field("delta_t", "Signed temperature change", "K", 50)), expansion,
                topic="Thermal deformation",
                aliases=("expansion coefficient", "thermal strain", "temperature expansion", "linear expansion")),
+    Calculator("stream-energy-balance", "Fluid stream energy balance", "Thermal engineering",
+               "Use known hot-side temperatures to infer energy transfer and cold outlet temperature.",
+               "Q̇ = ṁh cₚ,h (Th,in − Th,out); Tc,out = Tc,in + Q̇ / (ṁc cₚ,c)",
+               "Steady sensible transfer between two streams with constant specific heats and no heat loss. Passive temperature bounds are necessary, not sufficient for a real exchanger. No sizing, phase change or operating limits.",
+               (Field("hot_flow", "Hot mass flow rate", "kg/s", 1),
+                Field("hot_cp", "Hot specific heat", "J/(kg·K)", 4000),
+                Field("hot_in", "Hot inlet temperature", "K", 350),
+                Field("hot_out", "Hot outlet temperature", "K", 330),
+                Field("cold_flow", "Cold mass flow rate", "kg/s", 2),
+                Field("cold_cp", "Cold specific heat", "J/(kg·K)", 4000),
+                Field("cold_in", "Cold inlet temperature", "K", 290)), stream,
+               topic="Energy balances",
+               aliases=("heat exchanger", "counterflow", "thermal power", "mass flow", "first law")),
 )
 BY_SLUG = {c.slug: c for c in CATALOG}
 CATEGORIES = tuple(sorted({c.category for c in CATALOG}))
