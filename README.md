@@ -153,3 +153,13 @@ python hydrostatic_pressure.py 1000 2 101325
 ```
 
 Expected: 19.6133 kPa above surface and 120.938 kPa absolute. No flow, waves, density stratification or equipment safety assessment.
+
+## Free linear thermal expansion
+
+For a freely expanding material, signed length change is ΔL = αL₀ΔT; final length is L₀ + ΔL. Use metres, 1/K and K (or a temperature difference in °C). A negative coefficient or cooling may produce contraction.
+
+```sh
+python thermal_expansion.py 2 0.000012 50
+```
+
+Expected: 0.0012 m extension and 2.0012 m final length. Assumes small thermal strain, a constant coefficient and no external restraint. Not a clearance, restraint stress or structural safety check.

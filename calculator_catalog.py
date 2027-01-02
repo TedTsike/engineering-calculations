@@ -18,6 +18,7 @@ from pipe_flow import mean_velocity_m_s, reynolds_number, flow_regime
 from sensible_heat import sensible_heat_j, joules_to_kwh, average_heat_rate_w
 from shaft_power import angular_speed_rad_s, shaft_power_w
 from wall_conduction import resistance_k_w, conduction_w
+from thermal_expansion import linear_expansion
 from hydrostatic_pressure import hydrostatic_pressures
 
 
@@ -123,6 +124,11 @@ def hydrostatic(rho, depth, surface):
             Result("Absolute pressure", absolute / 1000, "kPa")]
 
 
+def expansion(length, coefficient, delta_t):
+    change, final = linear_expansion(length, coefficient, delta_t)
+    return [Result("Length change", change, "m"), Result("Final length", final, "m")]
+
+
 CATALOG = (
     Calculator("hydraulic-power", "Hydraulic power", "Fluid mechanics",
                "Estimate ideal fluid power and shaft input.",
@@ -209,6 +215,15 @@ CATALOG = (
                 Field("surface_pressure", "Surface absolute pressure", "Pa", 101325)), hydrostatic,
                topic="Hydrostatics",
                aliases=("liquid column", "water head", "gauge pressure", "static pressure")),
+    Calculator("thermal-expansion", "Free linear thermal expansion", "Mechanics of materials",
+               "Estimate signed length change and final length with temperature.",
+               "ΔL = αL₀ΔT; L = L₀ + ΔL",
+               "Unconstrained uniform material, constant linear expansion coefficient and small thermal strain; no restraint forces or safety clearance calculation.",
+               (Field("length", "Original length", "m", 2),
+                Field("coefficient", "Linear expansion coefficient", "1/K", 0.000012),
+                Field("delta_t", "Signed temperature change", "K", 50)), expansion,
+               topic="Thermal deformation",
+               aliases=("expansion coefficient", "thermal strain", "temperature expansion", "linear expansion")),
 )
 BY_SLUG = {c.slug: c for c in CATALOG}
 CATEGORIES = tuple(sorted({c.category for c in CATALOG}))

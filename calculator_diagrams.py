@@ -93,6 +93,14 @@ DRAWINGS = {
 <path class="heavy" d="M100 8v20m-5-6 5 6 5-6M109 42v18m-5-6 5 6 5-6"/>
 <text x="114" y="18">p</text>
 """,
+    "thermal-expansion": """
+<path class="solid" d="M40 39h95v18H40Z"/><path class="tint" d="M135 39h24v18h-24Z"/>
+<path class="dashed" d="M135 29v35"/>
+<path class="fine" d="M40 35V16m95 15V16M40 18h95m-91-4-4 4 4 4m87-8 4 4-4 4"/>
+<text x="82" y="12">L₀</text><path class="heavy" d="M140 70h19m-4-5 4 5-4 5"/>
+<text x="123" y="85">ΔL</text><path class="fine" d="M53 70h57m-52-4h47M31 39v18"/>
+<path class="heavy" d="M81 33q-5-5 0-10m14 10q-5-5 0-10m14 10q-5-5 0-10"/>
+""",
 }
 
 
