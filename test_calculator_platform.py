@@ -17,7 +17,7 @@ class CatalogueTests(unittest.TestCase):
         expected = {"hydraulic-power": 1, "pipe-flow": 0.5092958179,
                     "sensible-heat": 836000, "buoyancy": 100,
                     "axial-deformation": 10, "ideal-gas": 0.024943387854,
-                    "wall-conduction": 0.1, "shaft-power": 62.8318530718}
+                    "wall-conduction": 0.1, "shaft-power": 62.8318530718, "hydrostatic-pressure": 19.6133}
         for slug, value in expected.items():
             with self.subTest(slug=slug):
                 self.assertAlmostEqual(BY_SLUG[slug].calculate(BY_SLUG[slug].example())[0].value, value)
@@ -32,7 +32,7 @@ class CatalogueTests(unittest.TestCase):
             "torque": "shaft-power", "  rEyNoLdS  ": "pipe-flow", "pump": "hydraulic-power",
             "heat": "sensible-heat", "stress": "axial-deformation", "wall heat": "wall-conduction",
             "Re": "pipe-flow", "pipe-flo": "pipe-flow", "m3/s": "pipe-flow",
-            "gas law": "ideal-gas", "Archimedes": "buoyancy", "rotat pow": "shaft-power",
+            "water head": "hydrostatic-pressure", "gas law": "ideal-gas", "Archimedes": "buoyancy", "rotat pow": "shaft-power",
         }.items():
             with self.subTest(query=query):
                 self.assertEqual(find_calculators(query)[0].slug, expected)

@@ -143,3 +143,13 @@ python shaft_power.py 10 600
 ```
 
 Expected: 62.8319 rad/s and approximately 628.319 W. Does not model losses, acceleration, shaft strength, fatigue or equipment selection.
+
+## Hydrostatic pressure
+
+For a stationary constant-density liquid, pressure increases by Δp = ρgh beneath the surface. Absolute pressure is surface absolute pressure plus this increase. Inputs use kg/m³, m, Pa and standard gravity (9.80665 m/s²); outputs are kPa.
+
+```sh
+python hydrostatic_pressure.py 1000 2 101325
+```
+
+Expected: 19.6133 kPa above surface and 120.938 kPa absolute. No flow, waves, density stratification or equipment safety assessment.

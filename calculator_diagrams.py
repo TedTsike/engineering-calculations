@@ -84,6 +84,15 @@ DRAWINGS = {
 <path d="M65 82h59m-52 4h45"/>
 <g class="dots"><circle cx="156" cy="66" r="4"/></g>
 """,
+    "hydrostatic-pressure": """
+<path class="solid" d="M40 12v68h113V12"/>
+<path class="tint" d="M41 33h111v46H41Z"/>
+<path class="fine" d="M42 33h110m10 0h17m-17 34h17m-8-34v34m-4-30 4-4 4 4m-8 26 4 4 4-4"/>
+<text x="181" y="53">h</text><text x="61" y="55">ρ</text>
+<circle class="solid" cx="109" cy="67" r="4"/><path class="dashed" d="M113 67h49"/>
+<path class="heavy" d="M100 8v20m-5-6 5 6 5-6M109 42v18m-5-6 5 6 5-6"/>
+<text x="114" y="18">p</text>
+""",
 }
 
 

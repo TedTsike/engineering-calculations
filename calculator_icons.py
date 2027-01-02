@@ -28,6 +28,7 @@ PATHS = {
     "wall-conduction": "M9 3h6v18H9zM2 7h4l-2-2m2 2-2 2M2 16h4l-2-2m2 2-2 2M18 7h4l-2-2m2 2-2 2M18 16h4l-2-2m2 2-2 2",
     "shaft-power": "M7 8H2v8h5m10 0h5V8h-5M12 3a5 9 0 1 1-4 3L7 3m1 3 3-1",
     "sensible-heat": "M5 17q-3-3 0-6t0-6m7 12q-3-3 0-6t0-6m7 12q-3-3 0-6t0-6M3 21h18",
+    "hydrostatic-pressure": "M4 3v18h16V3M4 9h16M15 10v8m-3-3 3 3 3-3M8 15h.1",
 }
 DEFAULT = "M5 2h14v20H5zM8 6h8v3H8zM9 13h.1m3 0h.1m3 0h.1M9 17h.1m3 0h.1m3 0h.1"
 

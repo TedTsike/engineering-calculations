@@ -18,6 +18,7 @@ from pipe_flow import mean_velocity_m_s, reynolds_number, flow_regime
 from sensible_heat import sensible_heat_j, joules_to_kwh, average_heat_rate_w
 from shaft_power import angular_speed_rad_s, shaft_power_w
 from wall_conduction import resistance_k_w, conduction_w
+from hydrostatic_pressure import hydrostatic_pressures
 
 
 @dataclass(frozen=True)
@@ -116,6 +117,12 @@ def shaft(torque, rpm):
             Result("Shaft power", shaft_power_w(torque, rpm), "W")]
 
 
+def hydrostatic(rho, depth, surface):
+    gauge, absolute = hydrostatic_pressures(rho, depth, surface)
+    return [Result("Pressure above surface", gauge / 1000, "kPa"),
+            Result("Absolute pressure", absolute / 1000, "kPa")]
+
+
 CATALOG = (
     Calculator("hydraulic-power", "Hydraulic power", "Fluid mechanics",
                "Estimate ideal fluid power and shaft input.",
@@ -193,6 +200,15 @@ CATALOG = (
                 Field("rpm", "Signed rotational speed", "rpm", 600)), shaft,
                topic="Rotating machinery",
                aliases=("torque", "rpm", "motor", "mechanical power", "angular velocity")),
+    Calculator("hydrostatic-pressure", "Hydrostatic pressure", "Marine engineering",
+               "Estimate pressure increase with liquid depth and absolute pressure.",
+               "Δp = ρgh; p = psurface + Δp",
+               "Stationary constant-density liquid and standard gravity; specified absolute surface pressure. Does not assess pressure limits or equipment safety.",
+               (Field("density", "Liquid density", "kg/m³", 1000),
+                Field("depth", "Depth below surface", "m", 2),
+                Field("surface_pressure", "Surface absolute pressure", "Pa", 101325)), hydrostatic,
+               topic="Hydrostatics",
+               aliases=("liquid column", "water head", "gauge pressure", "static pressure")),
 )
 BY_SLUG = {c.slug: c for c in CATALOG}
 CATEGORIES = tuple(sorted({c.category for c in CATALOG}))
